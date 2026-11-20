@@ -1,5 +1,9 @@
-{% extends 'base.html' %} {% load static %} {% block title %}Petgram - Post
-Details{% endblock %} {% block content %}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Petgram - Post Details{% endblock %}
+
+{% block content %}
 <div class="container">
   <div class="row">
     <!-- First Column: Post Card (Left) -->
@@ -51,11 +55,11 @@ Details{% endblock %} {% block content %}
               class="dropdown-menu dropdown-menu-right"
               aria-labelledby="dropdownMenu2"
             >
-              <a href="{% url 'edit_post' post.id %}" class="dropdown-item">
+              <a href="{% url 'editpost' post.id %}" class="dropdown-item">
                 <i class="fa fa-pencil-square-o" aria-hidden="true"></i> Edit
               </a>
               <a
-                href="{% url 'delete_post' post.id %}"
+                href="{% url 'delete' post.id %}"
                 class="dropdown-item text-danger"
               >
                 <i class="fa fa-times" aria-hidden="true"></i> Delete
@@ -71,14 +75,12 @@ Details{% endblock %} {% block content %}
           class="px-3 pt-2 text-muted"
           style="font-size: 14px; font-family: &quot;Roboto&quot;, sans-serif"
         >
-          <i class="fa fa-map-marker text-warning" aria-hidden="true"></i> {{
-          post.location }}
+          <i class="fa fa-map-marker text-warning" aria-hidden="true"></i> {{ post.location }}
         </div>
         {% endif %}
 
-        <!-- Media Check: Video vs Image (Single line condition to avoid template parsing errors) -->
-        {% if post.post_file.url|slice:"-4:" == '.mp4' or
-        post.post_file.url|slice:"-4:" == '.mov' %}
+        <!-- Media Check: Video vs Image -->
+        {% if ".mp4" in post.post_file.url or ".mov" in post.post_file.url %}
         <video
           id="my-video"
           class="video-js card-img-top"
@@ -101,14 +103,14 @@ Details{% endblock %} {% block content %}
         <div class="card-body">
           {% if request.user in post.user_likes.all %}
           <span class="mr-3">
-            <a href="{% url 'unlike_post' post.id %}">
+            <a href="{% url 'unlike' post.id %}">
               <i class="fa fa-heart fa-2x text-danger" aria-hidden="true"></i>
             </a>
             <span class="align-middle">Likes {{ post.likes }}</span>
           </span>
           {% else %}
           <span class="mr-3">
-            <a href="{% url 'like_post' post.id %}">
+            <a href="{% url 'like' post.id %}">
               <i
                 class="fa fa-heart fa-2x text-secondary"
                 aria-hidden="true"
@@ -133,9 +135,13 @@ Details{% endblock %} {% block content %}
             >
             -
             <span>
-              {% for word in cap %} {% if word|slice:'0:1' == '#' %}
+              {% for word in cap %}
+              {% if word|slice:'0:1' == '#' %}
               <a href="/hashtag/{{ word|slice:'1:' }}/">{{ word }}</a>
-              {% else %} {{ word }} {% endif %} {% endfor %}
+              {% else %}
+              {{ word }}
+              {% endif %}
+              {% endfor %}
             </span>
             <p class="text-muted small mt-2 mb-0">{{ post.created_at }}</p>
           </li>
@@ -190,14 +196,17 @@ Details{% endblock %} {% block content %}
           <p class="text-muted text-center py-3">
             No comments yet. Be the first to comment!
           </p>
-          {% endfor %} {% if request.user.is_authenticated %}
+          {% endfor %}
+
+          {% if request.user.is_authenticated %}
           <form
             action=""
             method="POST"
             enctype="multipart/form-data"
             class="mt-3"
           >
-            {% csrf_token %} {{ form.as_p }}
+            {% csrf_token %}
+            {{ form.as_p }}
             <button class="btn btn-comment btn-md btn-block" type="submit">
               Submit Comment
             </button>
@@ -208,6 +217,8 @@ Details{% endblock %} {% block content %}
     </div>
   </div>
 </div>
-{% endblock %} {% block extra_js %}
+{% endblock %}
+
+{% block extra_js %}
 <script src="https://vjs.zencdn.net/7.11.4/video.min.js"></script>
 {% endblock %}

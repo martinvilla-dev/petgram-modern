@@ -37,16 +37,16 @@ urlpatterns = [
     path('', post.homepage, name='homepage'),
     path('submit_post/', post.post_view, name='post_view'),
     path('post_detail/<int:post_id>/', post.post_detail, name='post_detail'),
-    path('like/<int:post_id>/', post.like_view, name="like"),
-    path('unlike/<int:post_id>/', post.unlike_view, name="unlike"),
-    path('delete/<int:post_id>/', post.delete_post_view, name="delete"),
-    path('comment_delete/<int:id>/', post.comment_delete, name='delete'),
+    path('like/<int:post_id>/', post.like_view, name='like'),
+    path('unlike/<int:post_id>/', post.unlike_view, name='unlike'),
+    path('delete/<int:post_id>/', post.delete_post_view, name='delete'),
+    path('comment_delete/<int:id>/', post.comment_delete, name='comment_delete'),
     path('search/', profile.search_bar, name='search_bar'),
     path('notifications/', notify.notification_view, name='notification_view'),
     path('feed/', post.users_feed, name='user_feed'),
     path('hashtag/<slug:slug_id>/', post.hashtag_view, name='hashtag_view'),
     path('edit_post/<int:post_id>/', post.editPost_view, name='editpost'),
-    path('deactivate/<int:user_id>/', profile.delete_user, name="delete_user"),
+    path('deactivate/<int:user_id>/', profile.delete_user, name='delete_user'),
 ]
 
 if settings.DEBUG:
