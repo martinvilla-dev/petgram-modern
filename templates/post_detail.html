@@ -1,0 +1,213 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Petgram - Post
+Details{% endblock %} {% block content %}
+<div class="container">
+  <div class="row">
+    <!-- First Column: Post Card (Left) -->
+    <div class="col-lg-7 col-md-12 mb-4">
+      <div class="card post w-100">
+        <div
+          class="card-header d-flex align-items-center justify-content-between"
+        >
+          <div class="d-flex align-items-center">
+            {% if post.display_name.profile_pic %}
+            <img
+              class="avatar mr-2"
+              src="{{ post.display_name.profile_pic.url }}"
+              alt="avatar"
+            />
+            {% else %}
+            <img
+              class="avatar mr-2"
+              src="{% static 'images/placeholder.png' %}"
+              alt="Profile Picture"
+            />
+            {% endif %}
+            <span class="post-header font-weight-bold">
+              <a
+                href="{% url 'profile' post.display_name.id %}"
+                class="text-dark"
+                >{{ post.display_name }}</a
+              >
+            </span>
+          </div>
+
+          {% if post.display_name.username == request.user.username %}
+          <div class="dropdown ellipsis">
+            <button
+              class="btn dropdown-toggle p-0"
+              type="button"
+              id="dropdownMenu2"
+              data-toggle="dropdown"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <span
+                class="iconify"
+                data-icon="fa-ellipsis-h"
+                data-inline="false"
+              ></span>
+            </button>
+            <div
+              class="dropdown-menu dropdown-menu-right"
+              aria-labelledby="dropdownMenu2"
+            >
+              <a href="{% url 'edit_post' post.id %}" class="dropdown-item">
+                <i class="fa fa-pencil-square-o" aria-hidden="true"></i> Edit
+              </a>
+              <a
+                href="{% url 'delete_post' post.id %}"
+                class="dropdown-item text-danger"
+              >
+                <i class="fa fa-times" aria-hidden="true"></i> Delete
+              </a>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Display Location if available -->
+        {% if post.location %}
+        <div
+          class="px-3 pt-2 text-muted"
+          style="font-size: 14px; font-family: &quot;Roboto&quot;, sans-serif"
+        >
+          <i class="fa fa-map-marker text-warning" aria-hidden="true"></i> {{
+          post.location }}
+        </div>
+        {% endif %}
+
+        <!-- Media Check: Video vs Image (Single line condition to avoid template parsing errors) -->
+        {% if post.post_file.url|slice:"-4:" == '.mp4' or
+        post.post_file.url|slice:"-4:" == '.mov' %}
+        <video
+          id="my-video"
+          class="video-js card-img-top"
+          controls
+          preload="auto"
+          width="100%"
+          height="464"
+          data-setup="{}"
+        >
+          <source src="{{ post.post_file.url }}#t=0.1" type="video/mp4" />
+        </video>
+        {% else %}
+        <img
+          class="card-img-top filter-{{ post.filter_style|default:'normal' }}"
+          src="{{ post.post_file.url }}"
+          alt="Post image"
+        />
+        {% endif %}
+
+        <div class="card-body">
+          {% if request.user in post.user_likes.all %}
+          <span class="mr-3">
+            <a href="{% url 'unlike_post' post.id %}">
+              <i class="fa fa-heart fa-2x text-danger" aria-hidden="true"></i>
+            </a>
+            <span class="align-middle">Likes {{ post.likes }}</span>
+          </span>
+          {% else %}
+          <span class="mr-3">
+            <a href="{% url 'like_post' post.id %}">
+              <i
+                class="fa fa-heart fa-2x text-secondary"
+                aria-hidden="true"
+              ></i>
+            </a>
+            <span class="align-middle">Likes {{ post.likes }}</span>
+          </span>
+          {% endif %}
+          <span class="card-title bubble">
+            <a href="{% url 'post_detail' post.id %}" class="text-dark">
+              <i class="fa fa-comment-o fa-2x align-middle"></i> Comment
+            </a>
+          </span>
+        </div>
+
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">
+            <a
+              href="{% url 'profile' post.display_name.id %}"
+              class="font-weight-bold text-dark"
+              >{{ post.display_name }}</a
+            >
+            -
+            <span>
+              {% for word in cap %} {% if word|slice:'0:1' == '#' %}
+              <a href="/hashtag/{{ word|slice:'1:' }}/">{{ word }}</a>
+              {% else %} {{ word }} {% endif %} {% endfor %}
+            </span>
+            <p class="text-muted small mt-2 mb-0">{{ post.created_at }}</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Second Column: Comments & Add Comment Form (Right) -->
+    <div class="col-lg-5 col-md-12">
+      <div class="card side w-100 shadow-sm">
+        <div class="card-header list text-center font-weight-bold">
+          Comments
+        </div>
+        <div
+          class="card-body scroll-bar p-3"
+          style="max-height: 500px; overflow-y: auto"
+        >
+          {% for comment in comments %}
+          <div class="chat mb-3">
+            <div class="d-flex align-items-start">
+              {% if comment.user.profile_pic %}
+              <img
+                class="avatar-comments mr-2"
+                src="{{ comment.user.profile_pic.url }}"
+                alt="Avatar"
+              />
+              {% else %}
+              <img
+                class="avatar-comments mr-2"
+                src="{% static 'images/placeholder.png' %}"
+                alt="Avatar"
+              />
+              {% endif %}
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong>{{ comment.user.username }}</strong>
+                  {% if request.user == comment.user %}
+                  <a
+                    href="{% url 'comment_delete' comment.id %}"
+                    class="text-danger"
+                  >
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                  </a>
+                  {% endif %}
+                </div>
+                <p class="mb-1">{{ comment.comment }}</p>
+                <small class="text-muted">{{ comment.created_at }}</small>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-muted text-center py-3">
+            No comments yet. Be the first to comment!
+          </p>
+          {% endfor %} {% if request.user.is_authenticated %}
+          <form
+            action=""
+            method="POST"
+            enctype="multipart/form-data"
+            class="mt-3"
+          >
+            {% csrf_token %} {{ form.as_p }}
+            <button class="btn btn-comment btn-md btn-block" type="submit">
+              Submit Comment
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script src="https://vjs.zencdn.net/7.11.4/video.min.js"></script>
+{% endblock %}

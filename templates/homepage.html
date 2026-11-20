@@ -1,0 +1,154 @@
+{% extends 'base.html' %} {% load static %} {% block content %} ...
+<div class="row justify-content-center">
+  <!-- Main Feed Column (Left / Center) -->
+  <div class="col-lg-7 col-md-8 mb-4">
+    {% for post in feed %}
+    <div class="card post shadow-sm mb-4 w-100">
+      <div
+        class="card-header d-flex align-items-center justify-content-between"
+      >
+        <div class="d-flex align-items-center">
+          {% if post.display_name.profile_pic %}
+          <img
+            class="avatar mr-2"
+            src="{{post.display_name.profile_pic.url}}"
+            alt="avatar"
+          />
+          {% else %}
+          <img
+            class="avatar mr-2"
+            src="{% static 'images/placeholder.png'%}"
+            alt="Profile Picture"
+          />
+          {% endif %}
+          <span class="post-header font-weight-bold"
+            ><a
+              href="{% url 'profile' post.display_name.id %}"
+              class="text-dark"
+              >{{post.display_name}}</a
+            ></span
+          >
+        </div>
+
+        {% if post.display_name.username == request.user.username %}
+        <div class="dropdown ellipsis">
+          <button
+            class="btn dropdown-toggle p-0"
+            type="button"
+            id="dropdownMenu2"
+            data-toggle="dropdown"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <span
+              class="iconify"
+              data-icon="fa-ellipsis-h"
+              data-inline="false"
+            ></span>
+          </button>
+          <div
+            class="dropdown-menu dropdown-menu-right"
+            aria-labelledby="dropdownMenu2"
+          >
+            <a href="/edit_post/{{post.id}}" class="dropdown-item"
+              ><i class="fa fa-pencil-square-o" aria-hidden="true"></i> Edit</a
+            >
+            <a href="/delete/{{post.id}}/" class="dropdown-item text-danger"
+              ><i class="fa fa-times" aria-hidden="true"></i> Delete</a
+            >
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Display Location if available -->
+      {% if post.location %}
+      <div
+        class="px-3 pt-2 text-muted"
+        style="font-size: 14px; font-family: &quot;Roboto&quot;, sans-serif"
+      >
+        <i class="fa fa-map-marker text-warning" aria-hidden="true"></i> {{
+        post.location }}
+      </div>
+      {% endif %}
+
+      <!-- Media Check: Video vs Image using Model Property -->
+      {% if post.is_video %}
+      <video
+        id="my-video"
+        class="video-js card-img-top"
+        controls
+        preload="auto"
+        data-setup="{}"
+      >
+        <source src="{{post.post_file.url}}#t=0.1" type="video/mp4" />
+      </video>
+      {% else %}
+      <img
+        class="card-img-top filter-{{ post.filter_style|default:'normal' }}"
+        src="{{ post.post_file.url }}"
+        alt="Post image"
+      />
+      {% endif %}
+
+      <div class="card-body">
+        {% if request.user in post.user_likes.all %}
+        <span class="mr-3"
+          ><a href="/unlike/{{post.id}}/"
+            ><i class="fa fa-heart fa-2x text-danger" aria-hidden="true"></i
+          ></a>
+          <span class="align-middle">Likes {{post.likes}}</span></span
+        >
+        {% else %}
+        <span class="mr-3"
+          ><a href="/like/{{post.id}}/"
+            ><i class="fa fa-heart fa-2x text-secondary" aria-hidden="true"></i
+          ></a>
+          <span class="align-middle">Likes {{post.likes}}</span></span
+        >
+        {% endif %}
+        <span class="card-title bubble"
+          ><a href="{% url 'post_detail' post.id %}" class="text-dark"
+            ><i class="fa fa-comment-o fa-2x align-middle"></i> Comment</a
+          ></span
+        >
+      </div>
+
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+          <a
+            href="{% url 'profile' post.display_name.id %}"
+            class="font-weight-bold text-dark"
+            >{{post.display_name}}</a
+          >
+          -
+          <span
+            ><a href="{% url 'post_detail' post.id %}" class="text-muted"
+              >{{post.caption}}</a
+            ></span
+          >
+          <p class="text-muted small mt-1 mb-0">{{post.created_at}}</p>
+        </li>
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Sidebar Column (Right) -->
+  <div class="col-lg-4 col-md-4 d-none d-md-block">
+    <div class="card side shadow-sm sticky-top" style="top: 20px">
+      <div class="card-header list text-center font-weight-bold">
+        Most Recent Post By:
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for person in most_recent %}
+        <li class="list-group-item">{{person.display_name}}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<!-- Video.js specific script for video feeds -->
+<script src="https://vjs.zencdn.net/7.11.4/video.min.js"></script>
+{% endblock %}

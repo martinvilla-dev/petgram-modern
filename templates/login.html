@@ -1,0 +1,126 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+      integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <title>Login - Petgram</title>
+  </head>
+  <body>
+    {% include 'nav.html' %}
+
+    <div class="container mt-5">
+      <div class="row justify-content-center">
+        <div class="col-md-5">
+          <div class="card post p-4 shadow-sm border-0">
+            <div class="text-center mb-4">
+              <img
+                src="{% static 'images/nav-logo.png' %}"
+                alt="Petgram Logo"
+                style="
+                  width: 64px;
+                  height: 64px;
+                  border-radius: 50%;
+                  border: 3px solid #f58220;
+                  object-fit: cover;
+                "
+              />
+              <h3 class="font-weight-bold mt-3" style="color: #111827">
+                Welcome Back
+              </h3>
+              <p class="text-muted small">
+                Log in to check on your pet's friends!
+              </p>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-danger py-2 small" role="alert">
+              Your username and password didn't match. Please try again.
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'login' %}">
+              {% csrf_token %}
+
+              <div class="form-group">
+                <label
+                  for="id_username"
+                  class="font-weight-medium small text-muted"
+                  >Username</label
+                >
+                <input
+                  type="text"
+                  name="username"
+                  autocapitalize="none"
+                  autocomplete="username"
+                  maxlength="150"
+                  required
+                  id="id_username"
+                  class="form-control post-form"
+                  placeholder="Enter your username"
+                />
+              </div>
+
+              <div class="form-group">
+                <label
+                  for="id_password"
+                  class="font-weight-medium small text-muted"
+                  >Password</label
+                >
+                <input
+                  type="password"
+                  name="password"
+                  autocomplete="current-password"
+                  required
+                  id="id_password"
+                  class="form-control post-form"
+                  placeholder="Enter your password"
+                />
+              </div>
+
+              <input type="hidden" name="next" value="{{ next }}" />
+
+              <button
+                type="submit"
+                class="btn follow-btn btn-block py-2 text-white font-weight-medium mt-4"
+              >
+                Log In
+              </button>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+              <p class="small text-muted mb-0">
+                Don't have an account?
+                <a
+                  href="{% url 'signup' %}"
+                  style="color: #f58220; font-weight: 600"
+                  >Sign Up</a
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+{% load static %}
+<nav
+  class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm py-2"
+>
+  <div class="container">
+    <!-- Brand / Logo -->
+    <a class="navbar-brand font-weight-bold" href="{% url 'homepage' %}">
+      <img
+        src="{% static 'images/PETGRAM-LOGO.png' %}"
+        alt="Petgram logo"
+        height="30"
+        class="d-inline-block align-top"
+      />
+    </a>
+
+    <!-- Search Bar -->
+    <form
+      class="form-inline mx-auto my-2 my-lg-0"
+      action="{% url 'search_bar' %}"
+      method="GET"
+    >
+      <input
+        class="form-control mr-sm-2 rounded-pill"
+        type="search"
+        name="search"
+        placeholder="Search pets, tags..."
+        aria-label="Search"
+        style="width: 250px"
+      />
+    </form>
+
+    <!-- Mobile Toggle Button -->
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-toggle="collapse"
+      data-target="#navbarNav"
+      aria-controls="navbarNav"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navbar Links -->
+    <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+      <div class="navbar-nav align-items-center">
+        <a class="nav-item nav-link px-3" href="{% url 'homepage' %}">
+          <i class="fa fa-home mr-1" aria-hidden="true"></i> Home
+        </a>
+
+        {% if request.user.is_authenticated %}
+        <a class="nav-item nav-link px-3" href="{% url 'post_view' %}">
+          <i class="fa fa-plus-square-o mr-1" aria-hidden="true"></i> New Post
+        </a>
+
+        <a
+          class="nav-item nav-link px-3"
+          href="{% url 'profile' request.user.id %}"
+        >
+          <i class="fa fa-user-circle-o mr-1" aria-hidden="true"></i> Profile
+        </a>
+
+        <a class="nav-item nav-link px-3" href="{% url 'notification_view' %}">
+          <i class="fa fa-bell-o mr-1" aria-hidden="true"></i> Notifications
+        </a>
+
+        <form action="{% url 'logout' %}" method="post" class="d-inline my-0">
+          {% csrf_token %}
+          <button
+            type="submit"
+            class="btn btn-link nav-item nav-link px-3"
+            style="text-decoration: none"
+          >
+            <i class="fa fa-sign-out mr-1" aria-hidden="true"></i> Logout
+          </button>
+        </form>
+        {% else %}
+        <a class="nav-item nav-link px-3" href="{% url 'login' %}">
+          <i class="fa fa-sign-in mr-1" aria-hidden="true"></i> Login
+        </a>
+        <a class="nav-item nav-link px-3" href="{% url 'signup' %}">
+          <i class="fa fa-user-plus mr-1" aria-hidden="true"></i> Sign Up
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
