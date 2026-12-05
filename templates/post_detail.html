@@ -80,37 +80,39 @@
         {% endif %}
 
         <!-- Media Check: Video vs Image -->
-        {% if ".mp4" in post.post_file.url or ".mov" in post.post_file.url %}
-        <video
-          id="my-video"
-          class="video-js card-img-top"
-          controls
-          preload="auto"
-          width="100%"
-          height="464"
-          data-setup="{}"
-        >
-          <source src="{{ post.post_file.url }}#t=0.1" type="video/mp4" />
-        </video>
-        {% else %}
-        <img
-          class="card-img-top filter-{{ post.filter_style|default:'normal' }}"
-          src="{{ post.post_file.url }}"
-          alt="Post image"
-        />
+        {% if post.post_file %}
+          {% if ".mp4" in post.post_file.url|lower or ".mov" in post.post_file.url|lower %}
+          <video
+            id="my-video"
+            class="video-js card-img-top"
+            controls
+            preload="auto"
+            width="100%"
+            height="464"
+            data-setup="{}"
+          >
+            <source src="{{ post.post_file.url }}#t=0.1" type="video/mp4" />
+          </video>
+          {% else %}
+          <img
+            class="card-img-top filter-{{ post.filter_style|default:'normal' }}"
+            src="{{ post.post_file.url }}"
+            alt="Post image"
+          />
+          {% endif %}
         {% endif %}
 
         <div class="card-body">
-          {% if request.user in post.user_likes.all %}
+          {% if is_liked or request.user in post.user_likes.all %}
           <span class="mr-3">
-            <a href="{% url 'unlike' post.id %}">
+            <a href="{% url 'unlike' post.id %}" aria-label="Unlike post">
               <i class="fa fa-heart fa-2x text-danger" aria-hidden="true"></i>
             </a>
             <span class="align-middle">Likes {{ post.likes }}</span>
           </span>
           {% else %}
           <span class="mr-3">
-            <a href="{% url 'like' post.id %}">
+            <a href="{% url 'like' post.id %}" aria-label="Like post">
               <i
                 class="fa fa-heart fa-2x text-secondary"
                 aria-hidden="true"
@@ -178,10 +180,11 @@
               <div class="flex-grow-1">
                 <div class="d-flex justify-content-between align-items-center">
                   <strong>{{ comment.user.username }}</strong>
-                  {% if request.user == comment.user %}
+                  {% if request.user == comment.user or request.user == post.display_name %}
                   <a
                     href="{% url 'comment_delete' comment.id %}"
                     class="text-danger"
+                    aria-label="Delete comment"
                   >
                     <i class="fa fa-times" aria-hidden="true"></i>
                   </a>

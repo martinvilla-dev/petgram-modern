@@ -1,41 +1,40 @@
-from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.db import models
+
 
 class CustomUser(AbstractUser):
-    website = models.URLField(max_length=200, blank=True)
-    bio = models.TextField()
-    display_name = models.CharField(max_length=40)
-    profile_pic = models.ImageField(upload_to='profile_img', null=True, blank=True)
-    follows = models.ManyToManyField('self', related_name='user_follows', symmetrical=False, blank=True, default='self')
     CHOICES = (
-        ('Dog', 'Dog'),
-        ('Cat', 'Cat'),
-        ('Hamster', 'Hamster'),
-        ('Bird', 'Bird'),
-        ('Fish', 'Fish'),
-        ('Reptile', 'Reptile'),
-        ('Others', 'Others'),
+        ("Dog", "Dog"),
+        ("Cat", "Cat"),
+        ("Hamster", "Hamster"),
+        ("Bird", "Bird"),
+        ("Fish", "Fish"),
+        ("Reptile", "Reptile"),
+        ("Others", "Others"),
     )
-    pet_type = models.CharField(max_length=300, choices = CHOICES)
-    followers = models.ManyToManyField('self', related_name='user_followers', symmetrical=False, blank=True, default='self')
 
-    # Added to resolve the reverse accessor clash with auth.User
-    groups = models.ManyToManyField(
-        'auth.Group',
-        verbose_name='groups',
+    website = models.URLField(max_length=200, blank=True)
+    bio = models.TextField(blank=True)
+    display_name = models.CharField(max_length=40, blank=True)
+    profile_pic = models.ImageField(upload_to="profile_img", null=True, blank=True)
+    follows = models.ManyToManyField(
+        "self",
+        related_name="user_follows",
+        symmetrical=False,
         blank=True,
-        help_text='The groups this user belongs to.',
-        related_name='customuser_set',
-        related_query_name='customuser',
     )
-    user_permissions = models.ManyToManyField(
-        'auth.Permission',
-        verbose_name='user permissions',
+    pet_type = models.CharField(
+        max_length=300,
+        choices=CHOICES,
         blank=True,
-        help_text='Specific permissions for this user.',
-        related_name='customuser_set',
-        related_query_name='customuser',
+        default="Others",
+    )
+    followers = models.ManyToManyField(
+        "self",
+        related_name="user_followers",
+        symmetrical=False,
+        blank=True,
     )
 
     def __str__(self):
-        return self.display_name
+        return self.display_name or self.username
