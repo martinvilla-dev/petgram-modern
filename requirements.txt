@@ -1,0 +1,4 @@
+Django==4.2.30
+django-tagulous==1.1.0
+pillow==11.3.0
+python-dotenv==1.2.1
