@@ -5,3 +5,15 @@ db.sqlite3
 .env
 .DS_Store
 media/
+
+# Python / Django / macOS / stray copies
+__pycache__/
+*.py[cod]
+.DS_Store
+portfolio/
+
+# Python / Django / macOS / stray copies
+__pycache__/
+*.py[cod]
+.DS_Store
+portfolio/
